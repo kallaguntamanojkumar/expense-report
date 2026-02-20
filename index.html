@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Expense Report Generator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .language-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .language-toggle button {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: #666;
+            cursor: pointer;
+            border-radius: 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .language-toggle button.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .language-toggle button:hover {
+            color: #667eea;
+        }
+
+        .language-toggle button.active:hover {
+            color: white;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2.2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 35px;
+            font-size: 1em;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="date"],
+        input[type="number"],
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+
+        input[type="date"]:focus,
+        input[type="number"]:focus,
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .employee-name-group {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        .employee-name-group input {
+            padding: 12px 15px;
+            font-size: 1.05em;
+            font-weight: 500;
+            border: 2px solid #667eea;
+            background: linear-gradient(to right, #f8f9ff 0%, #ffffff 100%);
+        }
+
+        .employee-name-group input:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.15);
+            background: white;
+        }
+
+        .employee-name-group label {
+            font-size: 1em;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .date-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .reset-btn {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .reset-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .report-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .report-header {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .report-header h2 {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+
+        .report-date {
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+
+        .report-details {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .calculation-section {
+            background: #fff;
+            border: 2px solid #e0e0e0;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .calculation-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .calc-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            font-size: 1em;
+        }
+
+        .calc-row.total {
+            border-top: 2px solid #333;
+            margin-top: 15px;
+            padding-top: 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+        }
+
+        .calc-row.total .calc-value {
+            color: #667eea;
+        }
+
+        .amount-due {
+            color: #28a745;
+        }
+
+        .amount-advance {
+            color: #dc3545;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .summary-box.negative {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+        }
+
+        .summary-box h3 {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            opacity: 0.95;
+        }
+
+        .summary-box .amount {
+            font-size: 2.5em;
+            font-weight: 700;
+        }
+
+        .print-btn {
+            width: 100%;
+            padding: 15px;
+            background: #333;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .print-btn:hover {
+            background: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .error-message {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                padding: 10px;
+                max-width: 100%;
+            }
+
+            h1,
+            .subtitle,
+            .form-section,
+            .button-container,
+            .print-btn,
+            .language-toggle {
+                display: none !important;
+            }
+
+            .report-header h2 {
+                display: none !important;
+            }
+
+            .report-header {
+                padding: 10px;
+                margin-bottom: 15px;
+            }
+
+            .report-date {
+                font-size: 0.8em;
+            }
+
+            .report-details {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .detail-row {
+                padding: 8px 0;
+                font-size: 0.9em;
+            }
+
+            .calculation-section {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .calculation-section h3 {
+                font-size: 1.1em;
+                margin-bottom: 12px;
+            }
+
+            .calc-row {
+                padding: 8px 0;
+                font-size: 0.9em;
+            }
+
+            .calc-row.total {
+                padding-top: 12px;
+                margin-top: 10px;
+                font-size: 1em;
+            }
+
+            .summary-box {
+                padding: 15px;
+                margin-bottom: 0;
+            }
+
+            .summary-box h3 {
+                font-size: 0.95em;
+                margin-bottom: 8px;
+            }
+
+            .summary-box .amount {
+                font-size: 1.8em;
+            }
+
+            .report-section {
+                display: block !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .date-group {
+                grid-template-columns: 1fr;
+            }
+
+            .button-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="language-toggle">
+        <button onclick="changeLanguage('en')" id="langEn" class="active">English</button>
+        <button onclick="changeLanguage('te')" id="langTe">తెలుగు</button>
+    </div>
+
+    <div class="container">
+        <h1 data-en="📊 Employee Expense Report" data-te="📊 ఉద్యోగి ఖర్చుల నివేదిక">📊 Employee Expense Report</h1>
+        <p class="subtitle" data-en="Generate detailed expense reports with ease" data-te="సులభంగా వివరణాత్మక ఖర్చుల నివేదికలను రూపొందించండి">Generate detailed expense reports with ease</p>
+
+        <div class="error-message" id="errorMessage"></div>
+
+        <div class="form-section">
+            <div class="form-group employee-name-group">
+                <label for="employeeName" data-en="Employee Name *" data-te="ఉద్యోగి పేరు *">Employee Name *</label>
+                <input type="text" id="employeeName" placeholder="Enter employee name" data-placeholder-en="Enter employee name" data-placeholder-te="ఉద్యోగి పేరు నమోదు చేయండి" required>
+            </div>
+            <div class="date-group">
+                <div class="form-group">
+                    <label for="startDate" data-en="Start Date *" data-te="ప్రారంభ తేదీ *">Start Date *</label>
+                    <input type="date" id="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="endDate" data-en="End Date *" data-te="ముగింపు తేదీ *">End Date *</label>
+                    <input type="date" id="endDate" required>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="leavesTaken" data-en="Number of Leaves Taken" data-te="తీసుకున్న సెలవుల సంఖ్య">Number of Leaves Taken</label>
+                <input type="number" id="leavesTaken" min="0" step="1" value="0" placeholder="Enter number of leaves" data-placeholder-en="Enter number of leaves" data-placeholder-te="సెలవుల సంఖ్య నమోదు చేయండి">
+            </div>
+
+            <div class="form-group">
+                <label for="monthlyIncome" data-en="Monthly Income (₹) *" data-te="నెలవారీ ఆదాయం (₹) *">Monthly Income (₹) *</label>
+                <input type="number" id="monthlyIncome" min="0" step="0.01" placeholder="Enter monthly income" data-placeholder-en="Enter monthly income" data-placeholder-te="నెలవారీ ఆదాయం నమోదు చేయండి" required>
+            </div>
+
+            <div class="form-group">
+                <label for="amountTaken" data-en="Amount Taken from Employer (₹)" data-te="యజమాని నుండి తీసుకున్న మొత్తం (₹)">Amount Taken from Employer (₹)</label>
+                <input type="number" id="amountTaken" min="0" step="0.01" value="0" placeholder="Enter amount already taken" data-placeholder-en="Enter amount already taken" data-placeholder-te="తీసుకున్న మొత్తం నమోదు చేయండి">
+            </div>
+
+            <div class="button-container">
+                <button class="generate-btn" onclick="generateReport()" data-en="Generate Report" data-te="నివేదిక రూపొందించండి">Generate Report</button>
+                <button class="reset-btn" onclick="resetForm()" data-en="Reset" data-te="రీసెట్">Reset</button>
+            </div>
+        </div>
+
+        <div class="report-section" id="reportSection">
+            <div class="report-header">
+                <h2 data-en="Expense Report" data-te="ఖర్చుల నివేదిక">Expense Report</h2>
+                <p class="report-date" id="reportDate"></p>
+            </div>
+
+            <div class="report-details">
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Employee Name" data-te="ఉద్యోగి పేరు">Employee Name</span>
+                    <span class="detail-value" id="reportEmployeeName"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Period" data-te="కాలవ్యవధి">Period</span>
+                    <span class="detail-value" id="reportPeriod"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Total Calendar Days" data-te="మొత్తం క్యాలెండర్ రోజులు">Total Calendar Days</span>
+                    <span class="detail-value" id="totalDays"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Working Days" data-te="పని రోజులు">Working Days</span>
+                    <span class="detail-value" id="workingDays"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Leaves Taken" data-te="తీసుకున్న సెలవులు">Leaves Taken</span>
+                    <span class="detail-value" id="reportLeaves"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Actual Working Days" data-te="వాస్తవ పని రోజులు">Actual Working Days</span>
+                    <span class="detail-value" id="actualWorkingDays"></span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label" data-en="Monthly Income" data-te="నెలవారీ ఆదాయం">Monthly Income</span>
+                    <span class="detail-value" id="reportMonthlyIncome"></span>
+                </div>
+            </div>
+
+            <div class="calculation-section">
+                <h3 data-en="💰 Financial Calculation" data-te="💰 ఆర్థిక లెక్కింపు">💰 Financial Calculation</h3>
+                <div class="calc-row">
+                    <span data-en="Monthly Income:" data-te="నెలవారీ ఆదాయం:">Monthly Income:</span>
+                    <span class="calc-value" id="calcMonthlyIncome"></span>
+                </div>
+                <div class="calc-row">
+                    <span data-en="Daily Rate (Monthly Income ÷ 30 days):" data-te="రోజువారీ రేటు (నెలవారీ ఆదాయం ÷ 30 రోజులు):">Daily Rate (Monthly Income ÷ 30 days):</span>
+                    <span class="calc-value" id="dailyRate"></span>
+                </div>
+                <div class="calc-row">
+                    <span data-en="Earned for Period (Daily Rate × Actual Working Days):" data-te="కాలవ్యవధికి సంపాదన (రోజువారీ రేటు × వాస్తవ పని రోజులు):">Earned for Period (Daily Rate × Actual Working Days):</span>
+                    <span class="calc-value" id="earnedAmount"></span>
+                </div>
+                <div class="calc-row">
+                    <span data-en="Amount Already Taken:" data-te="ఇప్పటికే తీసుకున్న మొత్తం:">Amount Already Taken:</span>
+                    <span class="calc-value" id="calcAmountTaken"></span>
+                </div>
+                <div class="calc-row total">
+                    <span id="finalLabel" data-en="Net Amount:" data-te="నికర మొత్తం:">Net Amount:</span>
+                    <span class="calc-value" id="finalAmount"></span>
+                </div>
+            </div>
+
+            <div class="summary-box" id="summaryBox">
+                <h3 id="summaryTitle"></h3>
+                <div class="amount" id="summaryAmount"></div>
+            </div>
+
+            <button class="print-btn" onclick="window.print()" data-en="🖨️ Print Report" data-te="🖨️ నివేదికను ముద్రించండి">🖨️ Print Report</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLanguage = 'en';
+
+        const translations = {
+            en: {
+                generatedOn: 'Generated on',
+                to: 'to',
+                days: 'days',
+                amountDue: 'Amount Due to Employee',
+                advanceTaken: 'Advance Taken (To be Recovered)',
+                amountDueLabel: 'Amount Due to Employee:',
+                advanceTakenLabel: 'Advance Taken:',
+                errorStartEnd: 'Please select both start and end dates.',
+                errorIncome: 'Please enter a valid monthly income.',
+                errorEndDate: 'End date must be after start date.',
+                errorEmployeeName: 'Please enter employee name.'
+            },
+            te: {
+                generatedOn: 'రూపొందించబడింది',
+                to: 'నుండి',
+                days: 'రోజులు',
+                amountDue: 'ఉద్యోగికి చెల్లించవలసిన మొత్తం',
+                advanceTaken: 'అడ్వాన్స్ తీసుకోబడినది (తిరిగి పొందవలసినది)',
+                amountDueLabel: 'ఉద్యోగికి చెల్లించవలసిన మొత్తం:',
+                advanceTakenLabel: 'అడ్వాన్స్ తీసుకోబడినది:',
+                errorStartEnd: 'దయచేసి ప్రారంభ మరియు ముగింపు తేదీలను ఎంచుకోండి.',
+                errorIncome: 'దయచేసి సరైన నెలవారీ ఆదాయం నమోదు చేయండి.',
+                errorEndDate: 'ముగింపు తేదీ ప్రారంభ తేదీ తర్వాత ఉండాలి.',
+                errorEmployeeName: 'దయచేసి ఉద్యోగి పేరు నమోదు చేయండి.'
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            document.getElementById('langEn').classList.toggle('active', lang === 'en');
+            document.getElementById('langTe').classList.toggle('active', lang === 'te');
+
+            // Update all elements with data attributes
+            document.querySelectorAll('[data-en]').forEach(element => {
+                if (element.tagName === 'INPUT' && element.hasAttribute('data-placeholder-en')) {
+                    element.placeholder = element.getAttribute(`data-placeholder-${lang}`);
+                } else {
+                    element.textContent = element.getAttribute(`data-${lang}`);
+                }
+            });
+
+            // If report is visible, regenerate with current language
+            if (document.getElementById('reportSection').style.display === 'block') {
+                generateReport();
+            }
+        }
+
+        function t(key) {
+            return translations[currentLanguage][key];
+        }
+
+        function calculateWorkingDays(startDate, endDate) {
+            // Count all days as working days (7 days a week)
+            return calculateTotalDays(startDate, endDate);
+        }
+
+        function calculateTotalDays(startDate, endDate) {
+            const timeDiff = endDate.getTime() - startDate.getTime();
+            return Math.ceil(timeDiff / (1000 * 3600 * 24)) + 1;
+        }
+
+        function formatCurrency(amount) {
+            return '₹' + amount.toLocaleString('en-IN', { 
+                minimumFractionDigits: 2, 
+                maximumFractionDigits: 2 
+            });
+        }
+
+        function formatDate(date) {
+            return date.toLocaleDateString('en-IN', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function generateReport() {
+            // Get input values
+            const employeeName = document.getElementById('employeeName').value.trim();
+            const startDateInput = document.getElementById('startDate').value;
+            const endDateInput = document.getElementById('endDate').value;
+            const leavesTaken = parseInt(document.getElementById('leavesTaken').value) || 0;
+            const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value) || 0;
+            const amountTaken = parseFloat(document.getElementById('amountTaken').value) || 0;
+
+            // Validation
+            if (!employeeName) {
+                showError(t('errorEmployeeName'));
+                return;
+            }
+
+            if (!startDateInput || !endDateInput) {
+                showError(t('errorStartEnd'));
+                return;
+            }
+
+            if (monthlyIncome <= 0) {
+                showError(t('errorIncome'));
+                return;
+            }
+
+            const startDate = new Date(startDateInput);
+            const endDate = new Date(endDateInput);
+
+            if (startDate > endDate) {
+                showError(t('errorEndDate'));
+                return;
+            }
+
+            // Calculate days
+            const totalDays = calculateTotalDays(startDate, endDate);
+            const workingDays = calculateWorkingDays(startDate, endDate);
+            const actualWorkingDays = Math.max(0, workingDays - leavesTaken);
+
+            // Calculate financial details
+            const dailyRate = monthlyIncome / 30; // Assuming 30 days per month
+            const earnedAmount = dailyRate * actualWorkingDays;
+            const finalAmount = earnedAmount - amountTaken;
+
+            // Update report header with employee name
+            const reportHeaderTitle = document.querySelector('.report-header h2');
+            reportHeaderTitle.textContent = employeeName;
+            reportHeaderTitle.style.fontWeight = '700';
+            reportHeaderTitle.style.textDecoration = 'underline';
+            
+            document.getElementById('reportDate').textContent = 
+                t('generatedOn') + ' ' + formatDate(new Date());
+            
+            document.getElementById('reportEmployeeName').textContent = employeeName;
+            
+            document.getElementById('reportPeriod').textContent = 
+                formatDate(startDate) + ' ' + t('to') + ' ' + formatDate(endDate);
+            
+            document.getElementById('totalDays').textContent = totalDays + ' ' + t('days');
+            document.getElementById('workingDays').textContent = workingDays + ' ' + t('days');
+            document.getElementById('reportLeaves').textContent = leavesTaken + ' ' + t('days');
+            document.getElementById('actualWorkingDays').textContent = actualWorkingDays + ' ' + t('days');
+            document.getElementById('reportMonthlyIncome').textContent = formatCurrency(monthlyIncome);
+
+            // Update calculation section
+            document.getElementById('calcMonthlyIncome').textContent = formatCurrency(monthlyIncome);
+            document.getElementById('dailyRate').textContent = formatCurrency(dailyRate);
+            document.getElementById('earnedAmount').textContent = formatCurrency(earnedAmount);
+            document.getElementById('calcAmountTaken').textContent = formatCurrency(amountTaken);
+            document.getElementById('finalAmount').textContent = formatCurrency(Math.abs(finalAmount));
+
+            // Update summary box
+            const summaryBox = document.getElementById('summaryBox');
+            const summaryTitle = document.getElementById('summaryTitle');
+            const summaryAmount = document.getElementById('summaryAmount');
+            const finalLabel = document.getElementById('finalLabel');
+
+            if (finalAmount >= 0) {
+                summaryBox.classList.remove('negative');
+                summaryTitle.textContent = t('amountDue');
+                summaryAmount.textContent = formatCurrency(finalAmount);
+                finalLabel.textContent = t('amountDueLabel');
+                finalLabel.setAttribute('data-en', 'Amount Due to Employee:');
+                finalLabel.setAttribute('data-te', 'ఉద్యోగికి చెల్లించవలసిన మొత్తం:');
+            } else {
+                summaryBox.classList.add('negative');
+                summaryTitle.textContent = t('advanceTaken');
+                summaryAmount.textContent = '- ' + formatCurrency(Math.abs(finalAmount));
+                finalLabel.textContent = t('advanceTakenLabel');
+                finalLabel.setAttribute('data-en', 'Advance Taken:');
+                finalLabel.setAttribute('data-te', 'అడ్వాన్స్ తీసుకోబడినది:');
+            }
+
+            // Show report section
+            document.getElementById('reportSection').style.display = 'block';
+            
+            // Smooth scroll to report
+            document.getElementById('reportSection').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'start' 
+            });
+        }
+
+        function resetForm() {
+            document.getElementById('employeeName').value = '';
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('leavesTaken').value = '0';
+            document.getElementById('monthlyIncome').value = '';
+            document.getElementById('amountTaken').value = '0';
+            document.getElementById('reportSection').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+        }
+
+        // Set today's date as default end date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('endDate').value = today;
+        });
+    </script>
+</body>
+</html>
